@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "als-analyzer"
 version = "0.1.0"
-description = "Read-only analyzer for Ableton Live (.als) sessions."
+description = "Know what an Ableton Live (.als) session needs before you open it."
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["defusedxml>=0.7", "rich>=13"]

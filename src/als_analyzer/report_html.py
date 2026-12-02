@@ -153,8 +153,8 @@ def _summary(session: Session, total_warnings: int, analyzers_with_warnings: int
     sections = session.sections
     bars = (max(s.end for s in sections) - min(s.start for s in sections)) / 4 if sections else 0
     sections_sub = f"{bars:g} bars (assuming 4/4)" if sections else "none found"
-    devices = [d for t in session.tracks + ((session.master,) if session.master else ()) for d in t.devices if d.is_plugin]
-    unique_plugins = {(d.name, d.plugin_format) for d in devices}
+    tracks = session.tracks + ((session.master,) if session.master else ())
+    unique_plugins = {(d.name, d.plugin_format) for t in tracks for d in t.plugins}
     tempo = f"{session.tempo:g}" if session.tempo is not None else "?"
     warn_sub = f"in {analyzers_with_warnings} section(s)" if total_warnings else "nothing to flag"
     return (

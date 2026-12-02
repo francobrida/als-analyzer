@@ -26,6 +26,8 @@ _TRACK_TAGS: dict[str, TrackKind] = {
     "GroupTrack": "group",
     "ReturnTrack": "return",
 }
+# AuPluginDevice has not been seen in a real session yet.
+_PLUGIN_TAGS = ("PluginDevice", "AuPluginDevice")
 # (plugin format, path of the plugin name under PluginDevice)
 _PLUGIN_NAMES = (
     ("VST2", "PluginDesc/VstPluginInfo/PlugName"),
@@ -149,7 +151,16 @@ def _parse_track(node: Element, kind: TrackKind, warn: Warn) -> Track:
         active=_bool(_val(node, "DeviceChain/Mixer/Speaker/Manual", warn=warn, ctx=ctx), True),
         devices=_parse_devices(node),
         clips=_parse_clips(node, kind, warn, ctx) if kind in _CLIP_EVENTS else (),
+        # Search the whole track instead of listing every place Live can nest these.
+        plugins=tuple(_parse_plugin(d) for d in node.iter() if d.tag in _PLUGIN_TAGS),
+        samples=_parse_samples(node),
     )
+
+
+def _parse_samples(node: Element) -> tuple[str, ...]:
+    # Only SampleRef: a bare FileRef also appears in device presets.
+    paths = (_val(ref, "FileRef/Path") for ref in node.iter("SampleRef"))
+    return tuple(dict.fromkeys(p for p in paths if p))
 
 
 def _parse_devices(node: Element) -> tuple[Device, ...]:

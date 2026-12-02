@@ -10,8 +10,7 @@ ORDER = 80
 
 def analyze(session: Session) -> list[Finding]:
     tracks = session.tracks + ((session.master,) if session.master else ())
-    per_track = [(t, [d for d in t.devices if d.is_plugin]) for t in tracks]
-    per_track = [(t, plugins) for t, plugins in per_track if plugins]
+    per_track = [(t, t.plugins) for t in tracks if t.plugins]
     if not per_track:
         return [Finding(NAME, "info", "No third-party plugins")]
 

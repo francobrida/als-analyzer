@@ -48,8 +48,11 @@ class Track:
     group_id: int  # -1 = not in a group
     output_target: str  # e.g. "AudioOut/Main" or "AudioOut/Track.157/TrackIn"
     active: bool
-    devices: tuple[Device, ...] = ()
-    clips: tuple[Clip, ...] = ()
+    devices: tuple[Device, ...] = ()  # top level of the device chain
+    clips: tuple[Clip, ...] = ()  # main arrangement lane
+    # Everything the track needs, at any depth (racks, take lanes, Session clips, Simpler...).
+    plugins: tuple[Device, ...] = ()
+    samples: tuple[str, ...] = ()  # unique sample paths
 
     @property
     def destination_id(self) -> int | None:
